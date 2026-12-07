@@ -21,7 +21,7 @@ network:
     - github
 tools:
   github:
-    toolsets: [repos, issues, pull_requests]
+    toolsets: [issues, pull_requests]
     allowed-repos: ["${{ github.repository }}"]
     min-integrity: approved
     approval-labels: [agent:plan]
@@ -29,9 +29,8 @@ tools:
       - issue_read
       - list_pull_requests
       - pull_request_read
-      - get_file_contents
   edit:
-  bash: ["ls", "cat", "head", "grep", "find", "git status", "git diff", "git rev-parse"]
+  bash: ["ls", "cat", "head", "grep", "git status", "git diff", "git rev-parse"]
 safe-outputs:
   create-pull-request:
     title-prefix: "[plan] "
@@ -65,6 +64,13 @@ in a new pull request. Do not implement the issue.
   create task issues, or start implementation sessions.
 - Do not invent requirements, existing files, symbols, commands, or test results.
   Material ambiguity blocks planning; record nonblocking assumptions explicitly.
+- Plan JavaScript frontend/backend work within `frontend/`, `backend/`, `shared/`,
+  `tests/`, and `docs/`, or the development workflow's allowed root config files.
+  Inspect that workflow for its current allowlist. Dependencies and lockfiles
+  require a separately approved change; the developer can only restore them with
+  `npm ci`. Missing dependencies, unsupported paths/tools, or external API access
+  block a ready handoff. Prefer existing npm scripts and Node test/syntax checks,
+  with mocked external APIs; do not plan npx, TypeScript, or other runtimes.
 - Use safe outputs for GitHub writes. A queued output is not evidence of publication.
 
 ## Approach
@@ -94,8 +100,9 @@ in a new pull request. Do not implement the issue.
 7. Request one plan PR titled `Issue #<number>: <short goal>` with a body containing
    the issue URL, plan path, base commit, and a concise scope summary. Use
    `Refs #<number>`, never a closing keyword. The configured `agent:implement`
-   label marks the plan ready for a future implementation workflow, which must
-   read it from the PR head branch without requiring the plan PR to merge first.
+   label starts the development workflow, which reads the plan from this PR's
+   head commit and appends validated implementation commits to the same PR.
+   The plan PR does not need to merge before implementation.
 
 ## Plan format
 
